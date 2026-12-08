@@ -121,6 +121,8 @@ Réglages sur `Reflet (Clé du concierge)` :
 
 **Tester** : Play, aller à l'étape 4 (**Ctrl + N** / Page Down), regarder le corridor : premier flash 1,5 s après la chute de la clé. Pour un flash tout de suite : clic droit sur le titre du composant → **Flasher maintenant**.
 
+**Le reflet de la clé de la chambre** (celle sur la table, que le monstre vient prendre) : menu **La Porte → Ajouter le reflet sur la clé de la chambre**, puis Ctrl+S. Pas besoin de sélectionner la clé : le menu prend *Cle De La Scene* sur `MonstreDirecteur` (sinon `Key`). Il crée `Reflet (Key)`, avec les mêmes réglages que ci-dessus. Il flashe **tout le temps que la clé se voit** : sur la table dès la fin de l'écran titre, puis dans la main du monstre, et il s'arrête quand le monstre est reparti avec (la clé est alors cachée). Le reflet de la clé pendue ne change pas : les deux marchent en même temps.
+
 ### Le fil de la lampe
 
 Un fil électrique relie la prise (`Outlet`) au pied de la lampe sur pied. La fiche est dans la prise du bas. Le fil descend devant la plinthe, puis fait une petite courbe sur le plancher et entre dans le pied de la lampe. Pas de modèle Blender : le script `FilElectrique` fabrique le tube lui-même.

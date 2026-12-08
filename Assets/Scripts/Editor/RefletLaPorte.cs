@@ -13,6 +13,7 @@ using HauntedPSX.RenderPipelines.PSX.Editor;
 /// Sans clé pendue dans la scène : le reflet va sur « Key ».
 ///
 /// Marche aussi pour un autre objet : le SÉLECTIONNER dans la Hierarchy avant de lancer le menu.
+/// Pour la clé sur la table de la chambre (celle que le monstre prend) : « Ajouter le reflet sur la clé de la chambre ».
 /// Annulable avec Ctrl+Z. Ensuite : déplacer l'objet du reflet à l'endroit voulu sur la clé, puis Ctrl+S.
 /// </summary>
 public static class RefletLaPorte
@@ -38,6 +39,44 @@ public static class RefletLaPorte
             return;
         }
 
+        Creer(cible, true);
+    }
+
+    /// <summary>
+    /// Menu « La Porte → Ajouter le reflet sur la clé de la chambre » : la clé sur la table de la chambre,
+    /// celle que le monstre vient prendre (« Cle De La Scene » sur MonstreDirecteur, sinon « Key » du modèle Couloir).
+    /// Pas besoin de sélectionner quoi que ce soit. Le reflet flashe tant que la clé est visible :
+    /// sur la table dès le début, puis dans la main du monstre, et s'arrête quand il est reparti avec.
+    /// </summary>
+    [MenuItem("La Porte/Ajouter le reflet sur la clé de la chambre")]
+    static void AjouterCleChambre()
+    {
+        GameObject cible = null;
+        MonstreDirecteur directeur = Object.FindFirstObjectByType<MonstreDirecteur>(FindObjectsInactive.Include);
+        if (directeur != null && directeur.cleDeLaScene != null) cible = directeur.cleDeLaScene.gameObject;
+        if (cible == null)
+        {
+            GameObject key = TrouverDansLaScene(NomCle);
+            if (key != null && key.GetComponent<CleSurCorde>() == null) cible = key;
+        }
+
+        if (cible == null)
+        {
+            EditorUtility.DisplayDialog("La Porte",
+                $"Clé de la chambre introuvable : ni « Cle De La Scene » sur MonstreDirecteur, ni « {NomCle} » dans la scène.\n" +
+                "Faire d'abord « La Porte → Brancher le monstre », ou sélectionner la clé et utiliser « Ajouter le reflet sur la clé ».", "OK");
+            return;
+        }
+
+        Creer(cible, false);
+    }
+
+    /// <summary>
+    /// Crée le reflet sur « cible » (ou ne fait rien si elle en a déjà un).
+    /// reprendreAncien : sur la clé pendue, reprendre l'ancien reflet de « Key » au lieu d'en créer un autre.
+    /// </summary>
+    static void Creer(GameObject cible, bool reprendreAncien)
+    {
         RefletIndice[] reflets = Object.FindObjectsByType<RefletIndice>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (RefletIndice existant in reflets)
         {
@@ -57,11 +96,12 @@ public static class RefletLaPorte
 
         // L'ancien reflet de la clé du décor (« Key ») : déplacé sur la clé pendue, avec ses réglages.
         RefletIndice ancien = null;
-        if (cible.GetComponent<CleSurCorde>() != null)
+        if (reprendreAncien && cible.GetComponent<CleSurCorde>() != null)
         {
             foreach (RefletIndice existant in reflets)
             {
-                if (existant.suivre != null && existant.suivre.name == NomCle) { ancien = existant; break; }
+                // Seulement s'il suit une « Key » cachée (l'ancien reflet du décor) : jamais celui de la clé de la chambre.
+                if (existant.suivre != null && existant.suivre.name == NomCle && !existant.suivre.gameObject.activeSelf) { ancien = existant; break; }
             }
         }
 
